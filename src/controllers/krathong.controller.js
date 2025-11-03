@@ -39,22 +39,14 @@ const createKrathong = async (req, res) => {
 // Get latest 20 Krathongs
 const getKrathongs = async (req, res) => {
   try {
-    // Use raw SQL query to match the Go implementation
-    const [krathongs] = await sequelize.query(
-      'SELECT * FROM krathongs ORDER BY created_at DESC LIMIT 20'
-    );
-
-    return res.status(200).json({
-      response_code: '0000',
-      response_message: 'Krathongs retrieved successfully',
-      data: krathongs
+    const krathongs = await Krathong.findAll({
+      limit: 20,
+      order: [["created_at", "DESC"]],
     });
+    res.json({ data: krathongs });
   } catch (error) {
-    console.error('Error retrieving Krathongs:', error);
-    return res.status(500).json({
-      response_code: '0004',
-      response_message: 'Failed to retrieve Krathongs - Database query error'
-    });
+    console.error(error);
+    res.status(500).json({ response_code: "0500", response_message: "Internal server error" });
   }
 };
 
